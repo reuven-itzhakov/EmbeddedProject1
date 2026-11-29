@@ -55,16 +55,22 @@ int main(int argc, char *argv[]) {
     int shared_seg_size = (1 * sizeof(struct shared_data));   /* want shared segment capable of storing 1 message */
     struct shared_data *shared_msg;      /* the shared segment, and head of the messages list */
 
-    sem_prod = sem_open(SEMPRODOBJ_PATH, O_CREAT, 0644, 0); /* create a semaphore with initial value 1 */
+    sem_prod = sem_open(SEMPRODOBJ_PATH, O_CREAT, 0644, 1); /* create a semaphore with initial value 1 */
     if(sem_prod == SEM_FAILED) {
         perror("sem_open");
         exit(1);
     }
 
-    sem_cons = sem_open(SEMCONSOBJ_PATH, O_CREAT, 0644, 1); /* create a semaphore with initial value 1 */
+    sem_cons = sem_open(SEMCONSOBJ_PATH, O_CREAT, 0644, 0); /* create a semaphore with initial value 1 */
     if(sem_cons == SEM_FAILED) {
         perror("sem_open");
         exit(1);
+    }
+
+    int val = 0;
+    sem_getvalue(sem_prod, &val);
+    if(val == 0) {
+        sem_post(sem_prod);
     }
 
     signal(SIGINT, signal_callback_handler);
@@ -92,11 +98,11 @@ int main(int argc, char *argv[]) {
     vol = 10;
     cur = 0;
     while(1) {
-        sem_wait(sem_cons); /* wait for the consumer semaphore to be signaled */
+        sem_wait(sem_prod); /* wait for the consumer semaphore to be signaled */
         shared_msg->var1 = vol;
         shared_msg->var2 = cur;
-        sem_post(sem_prod); /* signal the semaphore to indicate that data is ready */
-        sleep(3);
+        sem_post(sem_cons); /* signal the semaphore to indicate that data is ready */
+        sleep(2);
         vol++;
         cur++;
     }

@@ -89,10 +89,10 @@ int main(int argc, char *argv[]) {
     fprintf(stderr, "Shared memory segment allocated correctly (%d bytes).\n", shared_seg_size);
 
     while(1) {
-        sem_wait(sem_prod); /* wait for the semaphore to be signaled */
+        sem_wait(sem_cons); /* wait for the semaphore to be signaled */
         printf("The var1 is %d \n",shared_msg->var1);
         printf("The var2 is %d \n",shared_msg->var2);
-        sem_post(sem_cons); /* signal the consumer semaphore */
+        sem_post(sem_prod); /* signal the consumer semaphore */
     }
 
 
