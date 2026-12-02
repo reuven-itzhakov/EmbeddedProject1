@@ -170,9 +170,8 @@ int main() {
         exit(EXIT_FAILURE);
     }
     
-    pthread_t t1, t2;
+    pthread_t t1;
     pthread_create(&t1, NULL, thread_function, NULL);
-    pthread_create(&t2, NULL, thread_function, NULL);
 
     enqueue_delayed_job(5000);
     enqueue_delayed_job(1000);
